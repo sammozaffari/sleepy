@@ -27,6 +27,7 @@ import BucketBadge from '../../components/evidence/BucketBadge.astro';
 import StudyField from '../../components/evidence/StudyField.astro';
 import StudyChip from '../../components/evidence/StudyChip.astro';
 import SafetyCallout from '../../components/evidence/SafetyCallout.astro';
+import EvidenceLedger from '../../components/evidence/EvidenceLedger.astro';
 import { studyCounts, safetyInfo, groupSources, typeWords , plainFinding } from '../../lib/remedy/derive.ts';
 
 export async function getStaticPaths() {
@@ -196,8 +197,9 @@ const TOC = [
       </section>
 
       {/* ── The research ─────────────────────────────────────────────────── */}
-      <section id="research">
-        <h2>The research</h2>
+        <p class="research-lead">Every paper we found on {r.displayName}, as one ledger row. Study types in plain words.</p>
+        <EvidenceLedger sources={r.sources} subject={r.displayName} />
+      </section>
         <p class="research-lead">Every paper we found on {r.displayName}, grouped by what it measured. Study types in plain words.</p>
         <ul class="papers">
           {r.sources.map((s) => (

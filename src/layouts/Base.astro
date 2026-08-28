@@ -1,5 +1,14 @@
 ---
-// Base document layout. Imports the global stylesheet (design-system tokens, both themes)
+// and self-hosts the Clinical Editorial type stack via @fontsource (no CDN — verify:fonts).
+// Type: Inter Tight (display) · Inter (body) · JetBrains Mono (doses/percentages/grades/
+// table numerals). Sans only; a serif family is never declared anywhere.
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 // and self-hosts Onest. Server-rendered shell so content is crawlable from day one.
 // Type: Onest — ONE self-hosted family (RULES.md Identity; CHK-B1). The woff2 live in
 // public/fonts/, declared with a local @font-face in global.css and preloaded below; NO
@@ -96,22 +105,26 @@ const showCrumbs = breadcrumbs && breadcrumbCurrent;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     {/* theme-color is a browser-chrome hint (HTML attr, not CSS) — it cannot read a token, so it
-        must be a literal. These mirror --paper (day) and dusk --paper. */}
-    {/* One ground, because the site is light-only (owner, 20 August 2026). The dark variant is
-        gone with the night theme — it would have tinted the browser chrome dark around a page
-        that is always light.
-        raw-ok: theme-color is an HTML attribute and cannot read a token; literal = --paper */}
-    <meta name="theme-color" content="#F6F2E9" />
+        must be a literal. Mirrors --paper (day). raw-ok: HTML attribute; literal = --paper */}
+    <meta name="theme-color" content="#ffffff" />
 
-    {/* Self-hosted Onest — preload the primary latin subset (the one weights-axis file that
-        carries every --weight-* token); latin-ext loads on demand. No font CDN (verify:fonts). */}
-    <link
-      rel="preload"
-      href="/fonts/onest-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {/* No-flash theme resolution: read the stored dusk preference BEFORE the first paint so the
+        page never flashes white under a night reader. Honours an OS dark preference when nothing
+        is stored yet. Sets <html data-theme>, which the design tokens read. */}
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('somnary-theme');
+          if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dusk' : 'day';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'day');
+        }
+      })();
+    </script>
+
+    {/* Typefaces are imported via @fontsource (self-hosted, bundled) in the frontmatter — no
+        separate preload line needed; Astro emits the woff2 URLs from the @font-face decls. */}
 
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>

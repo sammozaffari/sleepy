@@ -5,6 +5,8 @@
 // Problems are reached by search + situation cards + cross-links; How-we-grade from every bucket
 // badge and the footer. Interface colour is --ink (RULES.md Colour — no accent). Sentence case
 // everywhere (RULES.md Identity). The three routes are greenfield (built at CHK-B5/B6/B10).
+// Clinical Editorial (2026-08-28): adds the dusk/day theme toggle — a small control that flips
+// <html data-theme> and persists the choice (no-flash script in Base.astro reads it on load).
 import Wordmark from './Wordmark.astro';
 import SearchField from './SearchField.astro';
 
@@ -36,6 +38,10 @@ const isHome = path === '/';
       })
     }
   </nav>
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch colour theme" aria-pressed="false">
+    <span class="theme-toggle-icon" aria-hidden="true">D</span>
+    <span class="theme-toggle-label">Day</span>
+  </button>
   {
     !isHome && (
       <div class="nav-search">
@@ -44,6 +50,29 @@ const isHome = path === '/';
     )
   }
 </header>
+
+<script>
+  // Dusk / day toggle. Reads the current <html data-theme>, flips it, persists the choice so the
+  // next page load (no-flash script in Base.astro) honours it, and syncs the button label + icon.
+  const btn = document.querySelector('[data-theme-toggle]');
+  if (btn) {
+    const sync = () => {
+      const theme = document.documentElement.getAttribute('data-theme') === 'dusk' ? 'dusk' : 'day';
+      btn.setAttribute('aria-pressed', theme === 'dusk' ? 'true' : 'false');
+      const label = btn.querySelector('.theme-toggle-label');
+      const icon = btn.querySelector('.theme-toggle-icon');
+      label.textContent = theme === 'dusk' ? 'Dusk' : 'Day';
+      icon.textContent = theme === 'dusk' ? 'N' : 'D';
+    };
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dusk' ? 'day' : 'dusk';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('somnary-theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  }
+</script>
 
 <style>
   .nav {
@@ -88,15 +117,49 @@ const isHome = path === '/';
     color: var(--text-body);
     font-weight: var(--weight-strong);
   }
+  /* theme toggle — a compact control in the header, next to the right-aligned group */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-md);
+    padding: 0 var(--space-3);
+    border: var(--border-w) solid var(--border-hairline);
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-settle),
+      border-color var(--dur-fast) var(--ease-settle),
+      background-color var(--dur-fast) var(--ease-settle);
+  }
+  .theme-toggle:hover {
+    color: var(--text-body);
+    border-color: var(--border-input);
+  }
+  .theme-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-xs);
+    background: var(--signal-tint);
+    color: var(--signal);
+  }
+  .theme-toggle[aria-pressed='true'] .theme-toggle-icon {
+    background: var(--amber-tint);
+    color: var(--amber);
+  }
   /* the ever-present search: on desktop it right-aligns after the links; when the header wraps
      (phone, and at the --page-max cap) it drops to its own row and fills it up to --search-max.
      The cap lives HERE (the container), not in SearchField, so there is no cross-component
      max-width conflict. */
   .nav-search {
-    /* Basis restored to 240 when the theme toggle was removed (20 Aug 2026) — it had been cut to
-       180 to make room for that control, which squeezed the placeholder to "A rer". The field
-       grows to fill whatever the row has left and still drops to its own full-width row on a
-       phone. */
     flex: 1 1 240px;
     min-width: 0;
     max-width: var(--search-max);
